@@ -1,0 +1,1445 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\setlength\emergencystretch{2em}
+\author{Kim Morrison}
+\date{\strut}
+\title{A highly supertransitive subfactor\\has large index}
+\hypersetup{pdftitle={A highly supertransitive subfactor has large index},pdfauthor={Kim Morrison}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite-depth subfactor of index \(I>4\) and supertransitivity \(s\),
+we prove \(s+1<e^{6I}\). For every \(\varepsilon>0\), we can replace
+\(6\) by \(1+\varepsilon\) for all sufficiently large \(I\).
+
+The proof compares two bounds on the degree \(E=[\mathbb Q(I):\mathbb Q]\).
+A long initial string prescribes many higher Frobenius--Schur indicators.
+We use these values to bound the degree from below in terms of \(s\) and \(I\).
+We obtain an upper bound using a spectral estimate that also holds at
+infinite depth. When \(I\to\infty\) and \(\log I=o(s)\), every spectral
+value \(t\) of either principal graph with \(t^2<I\) satisfies
+\(t^2\le(1+o(1))\sqrt I\).
+At finite depth every Galois conjugate of \(I\) other than \(I\) itself
+occurs among these squares. We use the cyclotomicity of \(I\) to turn
+this separation from its conjugates into the required upper bound on
+its degree.
+Since the indicator estimate gives \(s=O(EI^2\log^2(EI))\), substituting
+the upper bound for \(E\) gives a bound on \(s\) with the same
+exponential rate.
+
+% Replace PALOMAR-XYZ with the assigned identifier before publication.
+A Lean formalization of Theorem~\ref{index} is available at
+\texttt{PALOMAR-XYZ}, conditional on two standard facts from the
+literature. The first is the construction of the standard invariant
+of a finite-index \(\mathrm{II}_1\) subfactor. The second is that
+a subfactor of index \(4<I\le21/4\) with finite supertransitivity
+has supertransitivity at most seven \cite[Theorem~A and \S3.1]{AMP}.
+Only part~\textup{(i)} uses the second fact. Appendix~\ref{lean}
+explains the precise assumptions.
+
+This note was written by Astra 6.3 and Fable 5.2 under loose supervision by Kim Morrison.
+You are encouraged to not read the AI slop that follows, but instead use your own AI
+as an intermediary to understanding this note.
+\end{abstract}
+
+\section{Introduction}
+How long can a principal graph follow a path before it branches?
+We say that a finite-index subfactor of \(\mathrm{II}_1\) factors is
+\emph{\(s\)-supertransitive} if its box spaces in both shadings agree
+with Temperley--Lieb through level \(s\). We write \(I\) for the index
+and take \(s\) to be the largest such level, assumed finite.
+
+At finite depth and index \(I>4\), the largest such level always
+exists (Appendix~\ref{lean}).
+
+\begin{samepage}
+\begin{theorem}\label{index}
+Let \(s\) be the supertransitivity of a finite-depth subfactor of index \(I>4\).
+\begin{enumerate}
+\item[\textup{(i)}] \textbf{Uniform bound.} For every \(I>4\),
+\[
+ s+1<\exp(6I).
+\]
+\item[\textup{(ii)}] \textbf{Asymptotic bound.} For every \(\varepsilon>0\) there is a threshold
+\(I_0(\varepsilon)>4\) such that every finite-depth subfactor of index
+\(I\ge I_0(\varepsilon)\) satisfies
+\[
+ \log(s+1)\le (1+\varepsilon)I.
+\]
+\end{enumerate}
+\end{theorem}
+\end{samepage}
+
+Can one bound \(s\) independently of the index? This question
+\cite[\S3.1]{AMP} remains open. Theorem~\ref{index}(i) shows that
+any sequence of finite-depth subfactors of index greater than four
+with \(s\to\infty\) must also have \(I\to\infty\).
+
+For example, attach a path of length \(r\) to a chosen vertex of a
+fixed finite connected graph and root the result at the free end.
+If this is the principal graph of a subfactor of index \(I>4\),
+then \(s\ge r\). Evaluating the adjacency eigenvector equation
+at a vertex where the dimension is largest gives
+\(\sqrt I\le\max_x\deg(x)\). If the original graph has maximum
+degree \(D\), the new maximum degree is at most \(\max(2,D+1)\).
+Thus Theorem~\ref{index}(i) gives \(r+1<\exp(6\max(2,D+1)^2)\).
+Calegari, Morrison and Snyder \cite[Theorem 1.0.3]{CMS} proved
+that for all sufficiently large \(r\) the resulting graph can be
+a principal graph only if it is a Dynkin diagram of type \(A\) or
+\(D\), regardless of the choice of root.
+
+\paragraph{Why the degree of the index matters.}
+The bounds are immediate for \(s=0\), so suppose \(s\ge1\).
+At finite depth the dimension vector of either principal graph
+is an eigenvector of adjacency with eigenvalue \(\sqrt I\).
+Thus \(I\) is an eigenvalue of the square of an integral matrix. All its conjugates are therefore squared spectral
+values. We will bound the degree \(E=[\mathbb Q(I):\mathbb Q]\) in
+two ways.
+\begin{itemize}
+\item A long initial string determines many higher Frobenius--Schur
+indicators. Proposition~\ref{degree} turns these identities into
+\(s\le576E(I-1)^2\log^2(32E(I-1))\). Thus \(s\) can be very large compared with \(I\) only if the
+Galois orbit is large too.
+\item The same string forces every conjugate other than \(I\) into
+a short interval near zero. Since \(I\) is a cyclotomic integer,
+this separation limits the size of its orbit. Section~\ref{arithmetic}
+shows that for large \(I\) and \(s+1\ge e^I\) the interval has
+length at most \(3+\sqrt I\), giving \(\log E\le(1+o(1))I\).
+\end{itemize}
+Substitution gives Theorem~\ref{index}(ii). To obtain part~(i)
+we also need explicit estimates at small indices.
+
+The spectral estimate behind the second step works even at infinite
+depth. Write \(\delta=\sqrt I=q+q^{-1}=2\cosh u\), where \(q=e^u>1\).
+
+\begin{theorem}\label{spectral}
+At finite or infinite depth, suppose \(I>4\) and \(29\le s<\infty\). On either principal
+graph, write \(|t|=2\cosh v\) with \(v>0\) for a spectral
+value of adjacency \(t\) satisfying \(2<|t|<\delta\). Then
+\[
+                   2v\le(1+28/s)u.
+\]
+At infinite depth the adjacency norm is at most
+\(2\cosh((1+28/s)u/2)<\delta\).
+\end{theorem}
+
+Let \(n=s+1\) be the first level at which the box spaces differ from
+Temperley--Lieb. The proof separates the spectral argument from
+the small-index classification. In the setting of Theorem~\ref{spectral},
+if \(q^n\ge2n+1\) and \(u/2\le v<u\), the spectral argument alone gives
+\[
+ e^{(2v-u)s}\le 1024\,\delta^5 q^4/(q-1)^4 .
+\]
+
+The classification through index \(21/4\) implies that in the range
+\(4<I\le21/4\) the first discrepancy, if it exists, occurs by level
+eight \cite[Theorem~A and \S3.1, after Question~2]{AMP}.
+Extended Haagerup attains \(s=7\). Thus \(s\ge8\) forces \(I>21/4\)
+and hence \(q>1.7\), since \(1.7+1/1.7<\sqrt{21/4}\).
+For \(n\ge30\) this gives \(q^n\ge2n+1\) and bounds the right
+hand side by \(q^{28}\). Taking logarithms gives the claimed
+inequality for \(v\ge u/2\). For \(v<u/2\) it is immediate.
+
+To see the scale of the theorem, put \(\eta=28u/s\). Then
+\[
+ t^2=2+2\cosh(2v)\le 2+2\cosh(u+\eta)
+       \le 2+e^\eta\sqrt I .
+\]
+As \(I\to\infty\) with \(\log I=o(s)\), we have \(\eta=o(1)\),
+giving the estimate in the abstract. Values with \(|t|\le2\)
+automatically satisfy that estimate. In the setting of quantum
+permutations, McCarthy \cite[\S6.3]{McC} and Banica \cite{BG}
+use related comparisons to exclude an interval of spectral values
+below the dimension of the permutation representation.
+Our argument uses a simple object that must reappear two steps after
+its first occurrence. Its two appearances force a variance that we can
+also estimate from above by positivity.
+
+Appendix~\ref{lean} gives the precise hypotheses of the Lean proofs
+and a guide to their statements.
+
+\section{A measure attached to a spectral value}
+
+Fix a spectral value \(t\) as in Theorem~\ref{spectral}.
+The initial string determines the first \(s\) moments of the
+measure we construct below. At level \(s+2\) a simple summand from
+level \(s\) reappears. In the next section we will see why this
+forces a discrepancy in the moments, and how positivity bounds it.
+
+\subsection{The strand recurrence}
+For the spectral argument we assume \(I>4\) and \(s\ge29\). The
+constructions of this section need only \(s\ge1\). Thus the
+subfactor is irreducible, hence extremal, and its standard invariant
+is spherical. We work with the rigid unitary two-object category
+generated by the basic bimodule \(U\) and its conjugate, with the
+standard spherical trace.
+The two graphs correspond to the two choices of source for the simple
+bimodules. Edges record tensoring on the right by the compatible strand,
+with multiplicity. Write \(d_x\) for statistical dimension. Thus
+\(\sum_{e:x\to y}d_y=\delta d_x\), where the sum runs over all edges out
+of \(x\), and adjacency has norm at most \(\delta\) by the Schur test.
+A word of length \(j\) consists of alternating strands. We suppress bars
+on individual strands when the shading determines them.
+
+Define the monic polynomials \(p_j\) by
+\(p_0=1,\ p_1(y)=y,\ p_{j+1}(y)=yp_j(y)-p_{j-1}(y)\). On either shading
+the Jones--Wenzl summand \(f_j\) of the length \(j\) word has dimension
+\[
+ D_j=p_j(\delta)=\sinh((j+1)u)/\sinh u,\qquad f_j U=f_{j+1}\oplus f_{j-1}
+ \quad(j\ge1).
+\]
+We recall how to obtain the splitting rule directly by taking
+kernels. This is the argument used in Lean. It works for any
+self-dual generator \(T=U\oplus\bar U\) for which right tensoring
+multiplies dimensions by \(\delta\ge2\).
+
+At stage \(j\) the objects \(X,Y\) will be \(f_j,f_{j-1}\), with
+\(f_{-1}=0\). The map \(p:XT\to Y\) will remove the previous summand.
+Start with \(X=f_0\) a simple root, \(Y=0\), and
+\(p:X T\to Y\) zero. The only pairs of endomorphisms \((a,b)\)
+with \(p(a\otimes1)=bp\) are common scalars. Whenever this holds
+and \(X\ne0\), the map \(p\) is a split epimorphism. Indeed choose
+\(g\) with \(pgp=p\) by semisimplicity. The pair \((1,pg)\)
+forces \(pg=1\).
+
+Put \(Z=\ker p\) and bend its inclusion \(i:Z\to XT\) to
+\(q:ZT\to X\) by self-duality. The scalar property passes to
+\(q\). A commuting pair \((c,a)\) for \(q\) satisfies
+\(ic=(a\otimes1)i\) by naturality. Thus \(a\otimes1\) descends
+to an endomorphism \(b\) of \(Y\). Now \(a,b\) are a common scalar,
+and injectivity of \(i\) gives the same scalar for \(c\).
+Finally \(\dim X>\dim Y\) implies
+\(\dim Z=\delta\dim X-\dim Y>\dim X\).
+Iterating with \((Z,X,q)\) gives the required summands. The
+splitting rule determines their isomorphism classes by cancellation.
+
+\subsection{Detecting the first split}
+Write \([X:Y]=\dim\operatorname{Hom}(X,Y)\). This is symmetric by
+semisimplicity and counts copies of \(Y\) in \(X\) when \(Y\) is
+simple. Let \(e,e'\) be the two simple units and write \(T=U+\bar U\)
+in the split Grothendieck ring. Products with incompatible endpoints
+are zero. Thus \(eT=Te'\) and \(e'T=Te\).
+
+We first check that the box dimensions agree on both shadings.
+For \(j>0\), fold the word and move its first letter across
+the cut. Self-duality of \(T\) gives
+\[
+ [e:eT^{2j}]=[Te:e'T^{2j-1}]=[e'T:e'T^{2j-1}]
+             =[e':e'T^{2j}].
+\]
+
+The two ends of the display are the dimensions of the two
+\(j\)-box spaces.
+
+Fix either root \(e\), write \(P_k=eT^k\), and let \(C_j\) be the
+\(j\)th Catalan number. We claim that
+\[
+       [f_j:f_j]=1+b_j-C_j\qquad(0\le j\le n),
+       \qquad b_j=[P_j:P_j].
+\]
+In particular \(f_0,\ldots,f_{n-1}\) are simple, and \(f_n\) splits.
+The restriction \(j\le n\) matters because the proof uses agreement
+at every earlier level.
+
+To prove the claim, compare \(H(a,k)=[f_a:P_k]\) with the number
+\(h(a,k)\) of length \(k\) walks from \(0\) to \(a\) on the
+nonnegative integers. Both satisfy
+\[
+ H(1,k)=H(0,k+1),\qquad
+ H(a+2,k)=H(a+1,k+1)-H(a,k).
+\]
+For \(H\) this follows by moving a strand across the Hom space,
+and for \(h\) by considering the last step. On \(a+k=2j\) their
+difference at \(a=0\) is \(b_j-C_j\), by folding the word in
+half and counting Dyck paths. The subtracted term in the recurrence
+lies on the preceding even diagonal. Consequently the difference
+vanishes on all even diagonals below \(2n\) and is constant on
+\(a+k=2n\). In particular \([f_{2j}:f_0]=b_j-C_j\) for \(1\le j\le n\).
+
+Finally the strand rule and reciprocity give
+\[
+ [f_{a+1}:f_{b+1}]-[f_a:f_b]=[f_{a+b+2}:f_0].
+\]
+Indeed for \(b>0\) moving a strand replaces \((a,b)\) on the left
+by \((a+1,b-1)\), and \(b=0\) is the strand rule itself.
+Take \(a=b=j-1\) and sum from \(1\) to \(j\). All the differences
+before the last vanish, since \(b_i=C_i\) for \(i<j\le n\).
+The initial value \([f_0:f_0]=1\) gives the claim.
+
+\subsection{Coefficients of an approximate eigenvector}
+Fix one graph. Work in the complex span of the simple classes of
+all four source and target types. The unit is \(e+e'\) and
+involution takes duals.
+For \(T=U+\bar U\), the element \(p_j(T)\) is the sum of both \(f_j\)'s.
+For each simple \(z\), write \(N_z(a,b)=[az:b]\) for its right
+multiplication matrix on the graph. Associativity gives
+\(N_xN_y=N_{xy}\), extending the notation by linearity, and
+reciprocity gives \(N_{\bar x}=N_x^*\). In particular \(N_T\) is the
+adjacency matrix \(A\). If \(P_b\) projects onto vertices ending on
+side \(b\), multiplication by the summand \(f_j\) starting on that
+side has matrix \(P_b p_j(A)\).
+
+By bipartiteness we may take \(t=2\cosh v>2\) in the spectrum.
+The spectral theorem and truncation give finitely supported real
+vectors \(\xi\) with \(\|\xi\|^2=2\) and
+\(\|A\xi-t\xi\|\to0\). This normalization makes
+\(\|P_b\xi\|^2\to1\) on each side. Indeed,
+\(t\|P_b\xi\|^2=\langle P_b\xi,A P_{1-b}\xi\rangle+o(1)\),
+and the inner product is the same for both choices of \(b\).
+
+The dimension equations for \(z\) and \(\bar z\) give
+\(\|N_z\|\le d_z\) by the Schur test. Only countably many simple
+classes occur in powers of \(T\), so we may take a diagonal
+subsequence along which all the following limits exist. Set
+\[
+ c_z=\lim\langle\xi,N_z\xi\rangle,\qquad \ell_z=c_z/d_z.
+\]
+Since \(N_z\) uses only one input and one output parity, \(|\ell_z|\le1\).
+The formal proof takes the same limits along a single nonprincipal
+ultrafilter, which also works for an arbitrary set of labels.
+
+For either initial shading let \(m_z\) denote the multiplicities
+in its \(f_j\) and put \(b_z=m_zd_z/D_j\). On each side
+\[
+             \sum_z b_z \ell_z=\mu_j:=p_j(t)/D_j.
+\]
+Indeed \(\sum_z b_z=1\) by the dimension formula, and
+\(\sum_z m_z c_z=p_j(t)\) by applying \(P_b p_j(A)\) to the
+approximate eigenvectors. If \(f_j\) is simple, the mean \(\mu_j\)
+is the value of \(\ell_z\) at its single summand. We now need the
+corresponding second moments.
+
+\subsection{Positivity of the second moments}
+For a group, the pointwise square of a real positive definite function
+is positive definite. Here we need a version of this assertion for the
+algebra of simple classes. The dimension weights and the two units
+determine the normalization.
+\begin{lemma}\label{positive}
+The functional \(\Phi(z)=c_z^2/(2d_z)\) on simple classes is a state.
+Its restriction to polynomials in \(T\) is represented by a probability
+measure on \([-\delta,\delta]\).
+\end{lemma}
+\begin{proof}
+We first prove a Gram matrix identity, then apply it to two copies
+of the approximate eigenvector. The kernel is related to the primary
+three-matrix of \cite[\S3]{HLPW}.
+For triples of simples \(a=(a_1,a_2,a_3)\) ending at a common
+object and with fixed respective sources, the kernel
+\[
+             K(a,b)=\sum_z \frac{1}{d_z}
+                     \prod_{i=1}^3 [a_i z:b_i]                 \tag{P}
+\]
+is positive semidefinite. The common end can differ between
+triples. To see this, cyclically index the three positions.
+Make the invariant vector in
+\(\bigotimes_i(a_i\bar a_{i+1})\) by joining each dual pair
+with a standard cup, with the outer pair surrounding the other
+two. For simples \(p_i\) and orthonormal coisometries
+\(I_i:a_i\bar a_{i+1}\to p_i\), apply \(\bigotimes I_i\) to
+this vector, obtaining \(v_{a,I}\) in
+\(\operatorname{Hom}(1,p_1p_2p_3)\). For each triple of \(p_i\)
+take the matrix
+\[
+       Q_a(p)=\frac{\sum_I v_{a,I}v_{a,I}^*}
+                           {\sqrt{d_{p_1}d_{p_2}d_{p_3}}}.
+\]
+The vectors \(Q_a=(Q_a(p))_p\) lie in the same direct sum of
+Hilbert--Schmidt spaces because we fixed the sources. We claim that
+\[
+ \langle Q_a,Q_b\rangle
+ =\sum_{p,I,J}\frac{|\langle v_{a,I},v_{b,J}\rangle|^2}
+                         {d_{p_1}d_{p_2}d_{p_3}}=K(a,b).
+\]
+The first equality is the trace pairing of rank-one operators.
+For the second we change the orthonormal bases in the sum.
+
+\paragraph{Writing the inner product as a trace.}
+Bend \(I_i\) on the right to get a map
+\(u_i:a_i\to p_i a_{i+1}\), and similarly write
+\(v_i:b_i\to p_i b_{i+1}\) for the bend of \(J_i\).
+Closing the remaining strand of the composite
+\((1_{p_1p_2}\otimes u_3)(1_{p_1}\otimes u_2)u_1\)
+gives \(v_{a,I}\). For each comparison of equal output labels
+use the map
+\[
+ \bar a_i b_i \xrightarrow{1\otimes v_i}
+ \bar a_i p_i b_{i+1} \xrightarrow{\widetilde u_i\otimes1}
+ \bar a_{i+1} b_{i+1},
+\]
+where \(\widetilde u_i:\bar a_i p_i\to\bar a_{i+1}\) is the
+conjugate rotation of \(u_i\). In the composite of these maps the
+contraction \(\widetilde u_i\) passes the next \(v_{i+1}\)
+by tensor interchange. Doing this successively groups all three
+\(v\)'s on the input side and all three contractions on the output
+side. In the categorical trace, close \(\bar a_1\) first.
+By naturality of partial trace this closes just the contractions,
+giving \(v_{a,I}^*\) tensored with \(1_{b_1}\). Closing \(b_1\)
+now gives \(\langle v_{a,I},v_{b,J}\rangle\).
+Unequal output labels lie in orthogonal summands.
+
+\paragraph{Evaluating the trace sum.}
+Each comparison map is the bend of \(I_i^*J_i\).
+Bending preserves the
+unnormalized trace inner product by the conjugate equations
+and sphericality. As \(p_i,I_i,J_i\) vary, the maps before
+bending divided by \(\sqrt{d_{p_i}}\) are a full orthonormal
+basis by semisimplicity. Thus the Gram entry is the sum of
+squared moduli of cyclic traces over three independent
+orthonormal bases of the bent Hom spaces. This sum is the squared
+norm of the trilinear form
+\((\phi_1,\phi_2,\phi_3)\mapsto\operatorname{Tr}(\phi_3\phi_2\phi_1)\),
+so it is independent of the bases. Choose normalized matrix units
+on simple blocks. Only a common simple \(w\) with matching
+multiplicity indices contributes. The trace contributes \(d_w\)
+and the three normalizations contribute \(d_w^{-3/2}\), giving
+\(1/d_w\) after squaring. The three multiplicities are
+\([\bar a_i b_i:w]=[a_i w:b_i]\), proving (P).
+
+\paragraph{Applying the kernel.}
+We can now check positivity of \(\Phi\).
+For a finite linear combination \(B=\sum_a B_a a\), expand
+\(\Phi(B^*B)\) before taking limits, using finitely supported
+approximate eigenvectors. Up to the factor \(1/2\) this is (P)
+on the coefficients \(B_a\xi_b\xi_c\) for triples \((a,b,c)\)
+ending at a common object, summed separately over sources.
+Here \([\bar a a':z]=[az:a']\). The two simple units each have
+\(c_z=d_z=1\), so \(\Phi(1)=1\).
+
+\paragraph{The representing measure.}
+On the polynomial algebra generated by \(T\) the even moments
+are bounded by \(\delta^{2j}\) in degree \(2j\), since
+\(\Phi(z)\le d_z/2\). For each polynomial \(P\), the triangle inequality thus bounds
+\(r_j=\|T^jP(T)\|/\delta^j\) uniformly in the moment seminorm.
+Cauchy--Schwarz gives \(r_j^2\le r_0r_{2j}\), so \(r_1\le r_0\)
+by iteration, even if \(r_0=0\). Thus multiplication by \(T\)
+descends to the quotient by null vectors with norm at most \(\delta\).
+
+On completion, the spectral measure of this bounded self-adjoint
+operator at the class of the constant polynomial \(1\) gives the
+desired probability measure. The formal proof uses the finite
+compressions of the same operator, as explained in Appendix~\ref{lean}.
+\end{proof}
+
+\section{The return of the last simple strand}
+\begin{proof}[Proof of Theorem~\ref{spectral}]
+We compare two estimates for the same variance. The lower bound
+comes from a summand that returns at level \(n+1\). For the upper
+bound we choose a nonnegative polynomial of degree \(n+1\) that
+uses the known moments below level \(n\) and controls the unknown
+moment at level \(n\).
+
+\paragraph{The returning summand.}
+Let \(\nu\) be the measure of Lemma~\ref{positive}. On each
+shading the coefficients \(\ell_z\) in \(f_j\) have weighted
+mean \(\mu_j=p_j(t)/D_j\). The integral of \(p_j\) records their
+second moment, averaged over both shadings and multiplied by \(D_j\).
+Subtracting the square of the mean gives
+\[
+ \begin{aligned}
+ \int p_j\,d\nu &= M(p_j)+\Delta_j,\qquad M(p_j)=p_j(t)^2/D_j,\\
+ \Delta_j&=\tfrac12\sum_{\text{shadings}}\sum_z
+                      m_zd_z(\ell_z-\mu_j)^2 .
+ \end{aligned}
+\]
+Since the \(p_j\) form a basis, the displayed values determine a
+linear functional \(M\) on polynomials. For \(j<n\) each \(f_j\)
+is simple, so \(\Delta_j=0\).
+
+On either shading \(B=\dim\operatorname{End}(f_n)\ge2\)
+by the first split formula above. We only need to find one copy
+of \(f_{n-1}\) in \(f_{n+1}\). Indeed, appending the compatible
+strand and using reciprocity gives
+\[
+ 1+[f_{n+1}:f_{n-1}]
+ =[f_n U:f_{n-1}]
+ =[f_n:f_n\oplus f_{n-2}]
+ = B+[f_n:f_{n-2}]\ge 2 .
+\]
+This is just the strand recurrence twice, with the last overlap
+contributing a nonnegative term. The returning copy has dimension
+\(D_{n-1}\) and still carries the coefficient \(\mu_{n-1}\), since the
+coefficient depends only on its simple class. Keeping this one term
+on each shading cancels the factor \(1/2\) and gives
+\[
+               \Delta_{n+1}\ge D_{n-1}(\mu_{n-1}-\mu_{n+1})^2.
+\]
+
+Assume \(v\ge u/2\), since otherwise the conclusion is immediate. Put
+\(a=u-v>0\). On \(u/2\le x\le u\) the logarithmic derivative of
+\(\sinh((n+2)x)/\sinh(nx)\) is at least
+\(2-2n/(\exp(nu)-1)\ge1\). Hence \(\mu_{n+1}/\mu_{n-1}\le e^{-a}\).
+Since \(p_j(t)\ge e^{jv}\) and \(D_j\le q^j/(1-q^{-2})\), we obtain
+\[
+ \Delta_{n+1}\ge(1-q^{-2})e^{(2v-u)s}(1-e^{-a})^2 .
+\]
+
+\paragraph{Separating the growing term.}
+The preceding lower bound grows like \(e^{(2v-u)s}\) for fixed
+\(u/2<v<u\). We need an upper bound independent of \(n\),
+with the same factor \((1-e^{-a})^2\) even as \(v\) approaches \(u\).
+Put \(y_0=2\cosh(2v-u)\). The hyperbolic product identity gives
+\[
+ M(p_j)=\frac{\sinh u\,\sinh(2v-u)}{\sinh^2v}p_j(y_0)+R_j,
+ \qquad R_j=\frac{\sinh^2((j+1)a)}{D_j\sinh^2v}.
+\]
+The identity follows upon multiplying by \(D_j\sinh^2 v\) and using
+\(\sinh^2 x-\sinh^2 y=\sinh(x+y)\sinh(x-y)\), with the continuous
+interpretation at \(2v=u\).
+The remainder admits a bound independent of the polynomial degree.
+For \(m=j+1\), monotonicity of \(\sinh(mx)/\sinh x\) on the positive axis gives
+\[
+ R_j=\frac{\sinh^2(ma)}{D_j\sinh^2 v}
+ \le \frac{\sinh^2 a}{\sinh^2 v}\,
+       \coth(u/2)\tanh(mu/2)
+ \le \frac{4q^2(q+1)}{(q-1)^3}(1-e^{-a})^2 .
+\]
+Indeed \(\sinh a/(1-e^{-a})=(e^a+1)/2\le\sqrt q\),
+\(q/\sinh^2(u/2)=4q^2/(q-1)^2\) and \(\coth(u/2)=(q+1)/(q-1)\).
+These last two factors are below \(24\) and \(4\) for \(q\ge1.7\).
+Write \(R=4q^2(q+1)(1-e^{-a})^2/(q-1)^3\). We now eliminate the evaluation at \(y_0\)
+while retaining control of the coefficients at degrees \(n,n+1\).
+
+\paragraph{A polynomial that vanishes at \(y_0\).}
+Take \(h=\lfloor(n-3)/2\rfloor\) and put
+\[
+ H=(y-y_0)^2(p_h-p_{h-2})^2,\qquad
+ r=n+1-(2h+2)\in\{2,3\},\qquad P=(y+\delta)^r H .
+\]
+The reason for taking the difference is that its square has just
+three terms, \((p_h-p_{h-2})^2=p_{2h}-p_{2h-2}+2\).
+By the recurrence, multiplication by \(y\) at most doubles the sum
+of the absolute values of the coefficients in the \(p_j\) basis.
+Thus this sum for \(H\) is at most \(4(2+\delta)^2\le16\delta^2\).
+Since \(y_0\le\delta\), \(\deg H<n\) and \(H(y_0)=0\),
+\(\int H\,d\nu=M(H)\le16\delta^2 R\).
+Likewise \(|M(P)|\le(2\delta)^r16\delta^2 R\).
+
+The factor \((y+\delta)^r\) brings the degree up to \(n+1\)
+and makes the unknown variance at degree \(n\) work in our favor.
+Since \(H\) is monic of degree \(2h+2\) and its next coefficient
+is \(-2y_0\), the top two coefficients of \(P\) are \(1\) and
+\(r\delta-2y_0\ge0\). These are also its top coefficients in the
+\(p_j\) basis, by parity and monicity.
+All lower variances vanish, so
+\[
+ \int P\,d\nu-M(P)
+ =\Delta_{n+1}+(r\delta-2y_0)\Delta_n\ge\Delta_{n+1}.
+\]
+Since \(0\le P\le(2\delta)^r H\) on the support of \(\nu\),
+\[
+ \Delta_{n+1}\le (2\delta)^r\int H\,d\nu+|M(P)|\le256\delta^5 R .
+\]
+\paragraph{Comparing the bounds.}
+Cancel the common positive factor \((1-e^{-a})^2\).
+Dividing by \(1-q^{-2}\) gives the classification-independent
+comparison above, since the derivative estimate required only
+\(q^n\ge2n+1\). For \(q\ge1.7\) this last condition holds at \(n=30\)
+and persists by induction. Now use \(R\le96(1-e^{-a})^2\).
+As \(\delta\le1.35q\) and \(1-q^{-2}>0.65\), we obtain
+\[
+                 e^{(2v-u)s}<170000 q^5 < q^{28}.
+\]
+This proves the claim and gives strict isolation since \(s>28\).
+
+\paragraph{Excluding the endpoints at infinite depth.}
+Put \(b=2\cosh((1+28/s)u/2)\). We have shown that the spectrum
+lies in \([-b,b]\cup\{-\delta,\delta\}\) and that \(b<\delta\).
+If an infinite graph had norm \(\delta\), one of \(A,-A\) would
+have \(\delta\) in its spectrum. Continuous functional calculus with
+\(x\mapsto\max(x-b,0)\) gives a nonzero operator whose range consists
+of \(\delta\)-eigenvectors. For a nonzero such vector \(w\), the ratios
+\(|w_x|/d_x\) attain their positive maximum \(M\) on a finite set,
+since \(w\in\ell^2\) and \(d_x\ge1\). At such a vertex, counting edges with multiplicity,
+\[
+ \delta |w_x|\le\sum_{y\sim x}|w_y|
+ \le M\sum_{y\sim x}d_y=M\delta d_x=\delta |w_x|.
+\]
+Every neighbor is therefore also a maximum. On an infinite connected
+graph this is impossible. Thus the norm is at most \(b\).
+
+\end{proof}
+
+\section{Indicators force a large degree}
+\begin{proposition}\label{degree}
+At finite depth, suppose \(I>4\) and \(s\ge2\). Put \(d=I-1\), \(E=[\mathbb Q(I):\mathbb Q]\).
+Then \(s\le576Ed^2\log^2(32Ed)\).
+\end{proposition}
+\begin{proof}
+We will construct a positive measure on roots of unity with total
+mass \(d\), first moment zero and moments \(2,\ldots,s\) all equal
+to one. The higher moments force mass near \(1\). The first moment
+then forces cancellation elsewhere. The field degree \(E\) controls
+how much cancellation is possible, because the atoms occur in
+Galois orbits.
+
+\subsection{From the initial string to a measure}
+Work in the even part \(\mathcal C\) generated by \(U\bar U\).
+The cap splits off the unit, with section the cup divided by
+\(\delta\). Its kernel \(X=f_2\) has dimension \(I-1>0\).
+Since the endomorphism algebra of \(U\bar U\) has dimension two,
+\(X\) is simple and distinct from the unit. Dualizing
+\(U\bar U=1\oplus X\) shows that \(X\) is self-dual, and expanding
+powers of this sum shows that \(X\) generates \(\mathcal C\).
+The positive pivotal dimension character is the Frobenius--Perron
+character by uniqueness.
+
+\paragraph{The field of dimensions.}
+Write \(D\) for the dimension vector. It is the unique real
+\(d\)-eigenvector of the fusion matrix of \(X\) normalized at the unit.
+Indeed for any such vector \(v\), each ratio \(v_y/D_y\) is a weighted
+average of the neighboring ratios. Every simple \(y\) has a path
+back to the unit, since \(y^\vee\) occurs in some \(X^j\), so that
+\(X^jy\) contains the unit. Both extrema therefore equal the ratio
+at the unit. Now choose a
+\(K\)-linear retraction of \(\mathbb R\) onto \(K=\mathbb Q(d)=\mathbb Q(I)\).
+Applying it coordinatewise to \(D\) preserves the eigenvector equation
+and normalization, so all simple dimensions lie in \(K\).
+The squared principal graph adjacency is an integer matrix with
+eigenvalue \(I\), proving integrality.
+
+\paragraph{Counting fixed matchings.}
+Use the symmetric self-duality of \(U\oplus\bar U\) pairing the two
+summands. Put \(A=U\bar U=1\oplus X\). For \(1\le j\le s\),
+the indicator \(\nu_j(A)\) is the trace of pivotal rotation \(R\)
+on \(\operatorname{Hom}(1,A^j)\). The action of the Temperley--Lieb
+diagram algebra on the length \(j\) word preserves the Markov trace.
+Indeed a free strand multiplies the trace by \(\delta\), while
+closing the last cup-cap against the new strand leaves the original
+trace unchanged. These two rules and the value one on the empty
+word characterize the trace.
+The diagram action is therefore faithful. An element in its kernel
+would pair to zero with every diagram under the Markov trace,
+whose pairing is nondegenerate for \(\delta\ge2\).
+Both algebras have dimension \(C_j\), so bending the \(j\)-box
+space gives a basis indexed by noncrossing matchings on \(2j\)
+points. Cut off the first two points and view the rest of the
+diagram as a rectangle with two inputs. Pivotal rotation moves
+the cup joining those inputs to the first pair around to the
+other side, leaving the rectangle unchanged. Thus on matchings
+it moves the first pair to the end. An innermost
+arc joins consecutive points. If the matching is fixed, all
+translates of this arc by two places belong to it, and they cover
+the boundary. Thus for \(j\ge2\) there are just two fixed matchings,
+\[
+ (0,1),(2,3),\ldots,(2j-2,2j-1)
+ \quad\text{and}\quad
+ (1,2),(3,4),\ldots,(2j-1,0).
+\]
+For \(j=1\) they coincide.
+
+To pass from \(A\) to \(X\), here is a short proof of additivity.
+For a projection \(p\) onto a summand \(B\) write \(p_i\) for its
+action on letter \(i\), numbered from \(1\). Naturality and
+cyclicity of trace give \(\nu_j(B)=\operatorname{Tr}(R p_1\cdots p_j)\).
+When \(1\le i<j\), slide the last projection past the rotation:
+\[
+ \operatorname{Tr}(R p_{i+1}p_1\cdots p_i)
+ =\operatorname{Tr}(p_i R p_1\cdots p_i)
+ =\operatorname{Tr}(R p_1\cdots p_i).
+\]
+Here \(R p_{i+1}=p_i R\), and the last equality uses \(p_i^2=p_i\).
+Thus the trace depends linearly on a single copy of \(p\).
+The two summand projections add to the identity, and rotation
+on the unit is the identity on a line. Subtracting its contribution
+gives \(\nu_1(X)=0\) and \(\nu_j(X)=1\) for \(2\le j\le s\).
+
+\paragraph{The twist measure.}
+Let \(F\) be the forgetful functor from the Drinfeld center and
+\(\mathcal I\) its right adjoint. The indicator formula \cite[Theorem 4.1]{NS}
+gives \(\operatorname{Tr}(\theta_{\mathcal I X}^j)=(\dim\mathcal C)\nu_j(X)\).
+By naturality, each simple summand \(Z\) contributes its dimension
+times \(\theta_Z^j\) to the trace, once per copy. Thus we place mass
+\([FZ:X]\dim Z/\dim\mathcal C\) at \(\theta_Z\). The twists are roots
+of unity by Vafa's theorem \cite{Vafa,Etingof} (see the appendix). The masses lie in \(K\) since \(F\) preserves dimensions,
+and sum to \(d\). Indeed the adjunction
+gives \([FZ:X]=[\mathcal I X:Z]\), so the numerator summed over \(Z\)
+is \(\dim F\mathcal I X\). The underlying object is
+\(\bigoplus_v v X\bar v\) over the simples \(v\), of dimension
+\(d\sum_v d_v^2=d\dim\mathcal C\).
+The resulting positive measure \(\rho\) satisfies
+\[
+\int 1\,d\rho=d,\qquad \int z\,d\rho=0,\qquad
+\int z^j\,d\rho=1\quad(2\le j\le s).
+\]
+Negative moments follow by complex conjugation because the masses are real.
+
+Let \(m\) be a common multiple of the twist orders, so that
+\(\theta_Z^m=1\) for all \(Z\). The twist formula gives
+\(\nu_m(X)=\int z^m\,d\rho=d\). Since the rotation on \(m\)
+letters has \(m\)th power the identity, its trace is a sum of
+\(m\)th roots of unity. Thus \(L=\mathbb Q(\zeta_m)\) contains
+both the support and \(K=\mathbb Q(d)\). This gives the
+cyclotomicity we need directly from the indicator formula
+(compare \cite[Corollary 8.53]{ENO}).
+
+\paragraph{Averaging over the Galois group.}
+Let \(H=\operatorname{Gal}(L/K)\). Average the measure by moving its atoms under \(H\), keeping their masses unchanged. Each of the displayed moments is fixed, since the masses and the moments are fixed by \(H\). Hence we may take \(\rho\) invariant under this permutation action. Write
+\[
+A(z)=|H|^{-1}\sum_{\sigma\in H}\sigma(z)
+\]
+for the orbit average. Invariance gives \(\int A\,d\rho=\int z\,d\rho=0\). Our aim is
+to bound \(s\) by estimating the contribution of \(z=1\) and the
+sum of squares of the other orbit averages.
+
+\subsection{Concentration at the identity}
+
+We first bound the fraction of each orbit in a short arc about \(1\).
+Write \(\alpha(z)\in[0,1/2]\) for the distance of the argument divided by \(2\pi\) to the nearest integer. For any nonidentity root of order \(a\), the fraction of its orbit with \(\alpha\le y\), \(0<y\le1\), is at most
+\[
+\tag{F1}14 E y\log(\mathrm e/y).
+\]
+Indeed \(H\) has index \(E\) in the full Galois group, which
+acts transitively on the primitive \(a\)th roots. Each \(H\)-orbit
+therefore contains at least \(\varphi(a)/E\) of them. If \(a\le y^{-2}\), there are at most \(2ay\) candidates and
+\[
+a/\varphi(a)\le \zeta(2)\prod_{p\mid a}(1+1/p)\le 2(1+\log a).
+\]
+If \(a>y^{-2}\), inclusion-exclusion bounds the number by \(2y\varphi(a)+2\cdot 2^{\omega(a)}\), with \(\omega\) counting distinct prime factors. Here \(2^{\omega(a)}\sqrt a/\varphi(a)\le6\), since only primes 2, 3 and 5 have \(2\sqrt p/(p-1)>1\) and their product of factors is below 6. This proves (F1).
+
+\paragraph{Mass at \(1\).}
+Consider the normalized geometric sum and its square
+\[
+ B(w)=\frac1s\sum_{j=0}^{s-1}w^j,\qquad F(w)=|B(w)|^2 .
+\]
+On the one hand, expanding the square and using the moments gives
+\[
+ \int F\,d\rho=\frac{sd+2\sum_{j=2}^{s-1}(s-j)}{s^2}
+              =1+(d-3)/s+2/s^2\ge1.
+\]
+On the other hand, \(F(z)\le\min(1,(2s\,\alpha(z))^{-2})\) off the
+identity. Its average over each nonidentity orbit is at most
+\(28 E\log(\mathrm e s)/s\). Indeed (F1) bounds the contribution
+from \(\alpha\le1/s\) by \(14 E\log(\mathrm e s)/s\). On the arc
+\(2^l/s<\alpha\le2^{l+1}/s\) we gain a factor \(4^{-l-1}\) from \(F\)
+and lose at most \(2^{l+1}\) in (F1). Summing \(2^{-l-1}\) over
+\(l\ge0\) gives the same bound for the remaining arcs.
+
+If \(s<256Ed\log(256Ed)\), the proposition follows from
+\(\log(256Ed)\le2\log(32Ed)\) and \(d>3\).
+Suppose therefore that \(s\ge256Ed\log(256Ed)\). Then \(28 E d\log(\mathrm e s)/s\le1/4\) by monotonicity and \(\log(\mathrm e x\log x)\le2\log x\) for \(x\ge256\). Since \(\rho\) is constant on each orbit, all nonidentity atoms
+together contribute at most \(1/4\)
+to the integral. Applying (F1) with \(y=1/s\) also bounds their
+mass in the central arc by \(14Ed\log(\mathrm e s)/s\le1/8\). We obtain
+\[
+\tag{F2}
+\rho(\{1\})\ge3/4,\qquad \rho(0<\alpha<1/s)\le1/8.
+\]
+
+\paragraph{Mass of a single atom away from \(1\).}
+The prescribed moments through order \(s\) agree with those of
+\[
+ \delta_1+(d-1-2\cos\theta)\,\frac{d\theta}{2\pi}.
+\]
+Thus for any polynomial \(P\) of degree below \(s\) with \(P(1)=0\),
+\[
+ \int |P|^2\,d\rho=
+ \int |P|^2(d-1-2\cos\theta)\,\frac{d\theta}{2\pi}
+ \le(d+1)\|P\|_2^2
+\]
+with normalized circle norm. For \(\alpha(z)\ge1/s\), start with the
+polynomial \(B(\bar z w)\), which is one at \(z\), and project off
+\(B(w)\) to make it vanish at \(1\). This gives
+\[
+ P(w)=B(\bar z w)-B(\bar z)B(w),\qquad
+ P(z)=1-F(z)\ge3/4,\qquad
+ \|P\|_2^2=\frac{1-F(z)}s .
+\]
+Keeping the single atom at \(z\) on the left gives
+\(\rho(\{z\})\le (d+1)/(s(1-F(z)))\le6d/s\).
+
+\subsection{Orbit averages over all orders}
+
+We now estimate the orbit averages that must cancel the mass
+at \(1\). A separate estimate at each
+order would count the same characters many times. Grouping them by
+conductor lets us sum over all orders at a logarithmic cost.
+
+For \(a\mid m\), let \(G_a=(\mathbb Z/a\mathbb Z)^\times\) and \(H_a\) be the image of \(H\). The characters of \(G_a/H_a\) inflate to characters of \(\operatorname{Gal}(K/\mathbb Q)\), of which there are only \(E\) in total. For a primitive \(a\)-th root \(z\),
+\[
+ A(z)=\frac1{\varphi(a)}
+ \sum_{\chi\in\widehat{G_a/H_a}}\ \sum_{u\in G_a}\chi(u)z^u.
+\]
+The inner sum has modulus at most \(\sqrt{f_\chi}\), where \(f_\chi\mid a\) is the conductor, independent of the inflation. To check this, factor over prime powers by the Chinese remainder theorem. For a primitive character at \(p^v\), the Fourier coefficients
+at unit frequencies have equal modulus by a change of variable.
+Those at nonunits vanish, since the additive character then factors
+through \(p^{v-1}\) and the multiplicative character sums to zero
+on each fiber. Parseval therefore gives modulus \(p^{v/2}\). An imprimitive one gives zero by summing over lifts, except the trivial character at \(p\), which gives modulus one. In particular
+\[
+ |A(z)|\le E\sqrt a/\varphi(a)\le 2E a^{-1/4}.
+\]
+For the last inequality use \(\varphi(a)\ge a^{3/4}/2\) by multiplying local factors (only 2 and 3 have \(p^{1/4}(1-1/p)<1\)).
+
+More importantly, as \(z\) varies over the primitive roots, the inner sums are scalar multiples of distinct multiplicative characters of the exponent. Orthogonality gives
+\[
+\sum_{\operatorname{ord}(z)=a}|A(z)|^2
+\le \sum_{\chi\in\widehat{G_a/H_a}} f_\chi/\varphi(a).
+\]
+Summing over orders \(a\mid m\) up to \(M\) and grouping by the \emph{same inflated character} gives
+\[
+\tag{F3}
+\sum_{\substack{z^m=1\\\operatorname{ord}(z)\le M}}|A(z)|^2
+\le \sum_{\chi:f_\chi\le M}
+\frac{f_\chi}{\varphi(f_\chi)}\sum_{b\le M/f_\chi}\frac{1}{\varphi(b)}
+\le \tfrac32 E(2+\log M)^2.
+\]
+Here \(\varphi(fb)\ge\varphi(f)\varphi(b)\), and \(\sum_{b\le M}1/\varphi(b)\le3(1+\log M)\) by expanding \(b/\varphi(b)=\sum_{l\mid b}\mu(l)^2/\varphi(l)\) and using \(\prod_p(1+1/(p(p-1)))\le\mathrm e\).
+
+
+For the last inequality each character contributes at most
+\(6(1+\log f_\chi)(1+\log(M/f_\chi))\le\tfrac32(2+\log M)^2\).
+
+\paragraph{Cancellation.}
+Take \(M=(16Ed)^4\). For orders above \(M\), \(|A(z)|\le1/(8d)\), so they contribute at most \(1/8\) to the integral of \(A\). By orbit invariance \(\int A\,d\rho=\int z\,d\rho=0\). Let \(R\) consist of the atoms of order at most \(M\)
+with \(\alpha(z)\ge1/s\). Since \(A(1)=1\) and \(|A|\le1\), (F2) gives
+\[
+ \left|\int_R A\,d\rho\right|\ge\frac34-\frac18-\frac18=\frac12.
+\]
+Cauchy--Schwarz, the bound on individual masses and (F3) now give
+\[
+ \frac14\le \rho(R)\sum_{z\in R}\rho(\{z\})|A(z)|^2
+ \le d\cdot\frac{6d}{s}\cdot \tfrac32 E(2+\log M)^2 .
+\]
+Thus \(s\le36Ed^2(2+\log M)^2\le576Ed^2\log^2(32Ed)\).
+\end{proof}
+
+\section{One exceptional conjugate}\label{arithmetic}
+\begin{proof}[Proof of Theorem~\ref{index}]
+Put \(E=[\mathbb Q(I):\mathbb Q]\). By Proposition~\ref{degree}, whenever \(n\ge3\),
+\[
+             n\le 1+576 E (I-1)^2\log^2(32E(I-1)).                 \tag{1}
+\]
+We need an upper bound on \(E\). We will use only two facts about
+\(I\). It is a cyclotomic integer, and all its other conjugates lie
+in an interval \([0,W]\) much shorter than \([0,I]\).
+
+To prove part~(i), suppose for a contradiction that \(n\ge e^{6I}\).
+Then \(s\ge29\), so \(I>21/4\). Every conjugate other than \(I\)
+is \(t^2\) for a spectral value with \(|t|<\sqrt I\). By
+Theorem~\ref{spectral} we may take
+\[
+ W=2+1.0001\sqrt I.
+\]
+Indeed for \(|t|>2\) we have
+\(t^2\le 2+2\cosh(u+28u/s)\le 2+\sqrt I\,e^{28u/s}\),
+and \(28u/s\le1/11000\). For the last bound,
+\(s\ge e^{6I}-1\ge(2I)^6-1\ge160000I\) and
+\(2u\le e^{2u}-1\le I-1\).
+
+Here is the arithmetic argument. First we express \(I\) as a short
+sum of roots of unity with coefficients in a smaller cyclotomic field.
+Over this field the orbit of \(I\) is small because a short sum
+cannot be large at just one embedding. The cost of adjoining the
+coefficient field determines the leading constant in part~(ii).
+
+\subsection{A sparse expansion and a polynomial test}
+
+Let \(V\) be the variance of the \(E\) conjugates of \(I\), including
+\(I\) itself, and put \(D=V+1/4\). Choose an integer \(P\ge4D\),
+\(P\ge2\), and write \(B=\prod_{p\le P}p\), the product over primes.
+For \(E>1\) we claim that
+\[
+ I=c_0+\sum_{i=1}^l c_i\xi_i,\qquad
+ c_i\in\mathbb Z[\zeta_B],\quad l\le2D-1,
+\]
+where \(c_1,\ldots,c_l\) are nonzero and \(1,\xi_1,\ldots,\xi_l\)
+are roots of unity in distinct cosets modulo \(\mu_B\).
+
+Here \(\mu_B\) denotes the group of \(B\)-th roots of unity.
+We use the prime-by-prime decomposition of cyclotomic integers
+developed by Cassels \cite{Cassels} and used in \cite{CMS}. Write \(M(b)\) for the
+mean of \(|\sigma(b)|^2\) over all embeddings \(\sigma\). For a nonzero
+algebraic integer the geometric mean is at least one by integrality
+of the norm, so \(M(b)\ge1\).
+Subtract the nearest integer to the mean of \(I\), leaving mean square
+at most \(D\). Take a common cyclotomic modulus divisible by \(2B\)
+and remove each prime power \(p^v\) with \(p>P\) successively.
+At each step we keep every nonzero coefficient \(b\) within
+the bound \(M(b)\le D\). To split such a coefficient, let \(L\)
+be the cyclotomic field of the remaining modulus with \(p^v\) removed.
+For \(\xi\) primitive of order \(p^v\) and \(Q=p^{v-1}\), write
+\[
+ b=\sum_{j=0}^{Q-1}\xi^j b_j,\qquad b_j\in\mathcal O_{L(\zeta_p)},
+ \qquad \zeta_p=\xi^Q .
+\]
+This is unique by the relative degree, and integral by grouping
+powers in the cyclotomic integer ring. Orthogonality over the lifts
+of each unit modulo \(p\) gives \(\sum_j M(b_j)=M(b)\).
+
+For each nonzero \(b_j\), expand it as
+\(\sum_{i\bmod p} c_i\zeta_p^i\) over \(\mathcal O_L\). Only
+translation of the entire coefficient array by a constant is ambiguous.
+Averaging over primitive powers gives
+\[
+ (p-1)M(b_j)=\sum_{i<h}M(c_i-c_h).
+\]
+If the largest class of equal coefficients has size \(p-r\), there
+are at least \(pr/2\) unequal pairs by summing the squares of class
+sizes. Thus \(r\le2D<p/2\). Subtract the unique majority value so
+exactly \(r\) entries remain nonzero. Counting just the pairs with a
+zero entry now gives
+\[
+ \sum_i M(c_i)\le\frac{p-1}{p-r}M(b_j)
+ \le M(b_j)+(r-1)/2 .
+\]
+
+Indeed \(D/(p-r)<1/2\). Each nonzero child thus has mean square at most
+the parent's, as the other \(r-1\) children each cost at least one.
+Equivalently the sum of \(M(c)-1/2\) over nonzero coefficients
+never increases.
+At small primes retain the first power and perform only the orthogonal
+split into the \(b_j\)'s. Each surviving term costs at least one half,
+whereas the initial cost is at most \(D-1/2\). Thus there are
+at most \(2D-1\) terms. The exponents at each split distinguish
+the resulting cosets. Restore the integer constant.
+
+\paragraph{The orbit test.}
+Work in a common cyclotomic field and take as base field
+\(\mathbb Q(\zeta_B)\) or \(\mathbb Q(\zeta_{2B})\). Let \(G\) be
+the group fixing the base field and \(b\) the size of the orbit
+of \(I\) under \(G\). A root of unity \(\xi\) gives a column
+\((\sigma(\xi))_{\sigma\in G}\) of norm one for the normalized
+inner product. Merge columns whose ratio lies in the base field
+by absorbing that ratio into the coefficient. Distinct remaining
+columns have inner products of modulus at most \(1/P\).
+Indeed, averaging a nontrivial higher digit at a small prime gives
+zero. A nontrivial large prime contributes at most \(1/(p-1)\)
+by the primitive root sum.
+
+Suppose a polynomial in the conjugates has values of modulus at
+most one except at \(I\), where its value is \(Y>1\). Suppose
+also that the vector of these values on \(G\) is a linear combination
+of at most \(N\) columns. Then
+\[
+ \boxed{\qquad \frac1b\ge \frac{1-(N-1)/P}{N}-\frac1{Y^2}.\qquad}
+ \tag{2}
+\]
+Indeed the exceptional value occurs on a fraction \(1/b\) of \(G\).
+If \(c\) is the vector of coefficients, Cauchy--Schwarz at the
+identity gives \(Y^2\le N\|c\|^2\). On the other hand the squared
+norm of the column combination is at most \(Y^2/b+1\). Its Gram
+matrix has diagonal one and off-diagonal entries bounded by \(1/P\),
+so this norm squared is at least \((1-(N-1)/P)\|c\|^2\).
+This proves (2) when the factor is positive. Otherwise (2) is automatic.
+
+\subsection{Large indices and the leading constant}
+\paragraph{A linear test.}
+Suppose \(I\ge60\), \(E>40000I^2\) and \(0<W\le 2+1.0001\sqrt I\).
+Centering at \(W/2\) gives
+\[
+ D\le W^2/4+I^2/E+1/4<0.41I,\qquad X:=2I/W-1>\sqrt{2I}.
+\]
+For both inequalities it suffices to check \(I=60\) with the largest
+allowed \(W\), since \(W/\sqrt I\) for this choice decreases.
+Use the base field \(\mathbb Q(\zeta_B)\) and the linear polynomial
+\(2x/W-1\). It maps the ordinary interval to \([-1,1]\), takes the
+value \(X\) at \(I\), and uses at most \(N=l+1\le2D\) columns.
+Since \(P\ge4D\), we have \(N\le P/2\). Thus (2) gives
+\[
+ \frac1b\ge\frac1{2N}-\frac1{X^2}>
+ \frac1{1.64I}-\frac1{2I}>\frac1{10I}.
+\]
+Consequently \(E\le b\varphi(B)\le10I B\).
+
+\paragraph{The uniform bound for \(I\ge60\).}
+Take \(P=\lceil1.64 I\rceil\). The elementary estimate \(B\le4^P\)
+follows by induction, using \(\binom{2k+1}{k}\le4^k\) to bound
+the product of the primes in \((k+1,2k+1]\). Thus
+\[
+ E\le\max\{40000I^2,10I\,4^{1+1.64I}\}\le e^{3I}.
+\]
+Here the first term covers the case in which we did not need the
+linear test. For the last inequality use \(40I<e^{I/2}\) and
+\(\log4<1.4\). Now \(\log(32E(I-1))\le4I\), so (1) implies
+\[
+ n\le e^{3I}(1+9216I^4)< e^{6I},
+\]
+a contradiction.
+
+\paragraph{The asymptotic bound.}
+For part~(ii) we may suppose \(n\ge e^I\). For \(I\ge10^8\)
+the same spectral calculation allows \(W=3+\sqrt I\), since
+\(28u/s\le 1/(1+\sqrt I)\) and \(e^x\le1/(1-x)\) for \(0\le x<1\).
+In the case \(E>40000I^2\) we now have
+\[
+ 4D\le(3+\sqrt I)^2+4/40000+1\le I+7\sqrt I.
+\]
+Thus the linear test works with \(P=\lceil I+7\sqrt I\rceil\).
+In either case \(E\le40000I^2 B\). Since
+\(P\le\lceil1.64 I\rceil\), the same estimate as in the uniform
+bound gives \(E\le e^{3I}\).
+Substituting in (1) gives \(n\le I^8 B\). This is where the leading
+constant comes from. By the prime number theorem,
+\[
+ \frac{\log n}{I}\le\frac{8\log I}{I}
+     +\frac{P}{I}\,\frac{\sum_{p\le P}\log p}{P},
+\]
+and the right hand side tends to one.
+
+\subsection{The uniform bound on the remaining interval}
+It remains to prove part~(i) for \(21/4\le I\le60\).
+Return to the assumption \(n\ge e^{6I}\) and the width
+\(W=2+1.0001\sqrt I\). In this range (1) forces \(E>40000I^2\).
+Indeed, substitute \(40000I^2\) for \(E\) in its right hand side.
+The result is less than \(e^{6I}\) at \(21/4\) and its logarithmic
+derivative is less than \(6\) thereafter.
+
+For small \(I\), the linear test can give too little separation
+between \(X\) and \(1\). A quadratic or cubic test increases the
+exceptional value, at the cost of more columns. To keep that cost
+down we count inverse pairs and use the discriminant to bound
+their number.
+
+\paragraph{Counting pairs.}
+Start over \(\mathbb Q(\zeta_B)\).
+If there are \(l\) nonconstant columns, then
+\[
+              l(1-(l-1)/P-l/P^2)\le V.                         \tag{3}
+\]
+To see this, fix an embedding \(\tau\) of \(\mathbb Q(\zeta_B)\)
+and average over its extensions. The conditional variance is the
+squared norm of \(\sum_i\tau(c_i)(\sigma(\xi_i))_{\sigma\mid\tau}\)
+after projecting off the constant column. Before projection the Gram
+matrix is bounded below by \(1-(l-1)/P\). Projection subtracts a
+rank-one matrix of norm at most \(l/P^2\), since each column mean
+has modulus at most \(1/P\). Thus the conditional variance is at least
+\[
+ \bigl(1-(l-1)/P-l/P^2\bigr)\sum_{i=1}^l|\tau(c_i)|^2.
+\]
+Average over \(\tau\). The left side is at most the total variance
+\(V\), and each nonzero integral coefficient has mean square at least
+one. This proves (3).
+
+Since \(I\) is real, conjugating the expansion gives another
+expansion of \(I\), now supported on the inverse cosets. The union
+of the two supports, including the constant column, has size at
+most \(2l+1\le P\). Thus its Gram matrix is positive definite on
+each fiber. The coefficients over the base field are unique, so
+the nonconstant cosets are closed under inversion.
+
+A coset equal to its own inverse has a representative \(\xi\) with
+\(\xi^2\in\mu_B\), hence \(\xi\in\mu_{2B}\). Enlarge the base to
+\(\mathbb Q(\zeta_{2B})\) to absorb these terms into the constant.
+From each of the other inverse pairs choose one representative.
+This gives at most \(r=\lfloor l/2\rfloor\) variables, each used
+with exponents \(1\) and \(-1\). Some columns may coalesce over the
+larger field, which can only reduce the counts below.
+
+Write \(b\) for the orbit size over this enlarged field.
+Since \(I\) is real, adjoining \(\zeta_{2B}\) to \(\mathbb Q(I)\)
+at least doubles the degree. Hence \(E\le b\varphi(2B)/2=b\varphi(B)\).
+For \(t=1,2,3\) use the polynomial \(T_t(2x/W-1)\), with \(T_t\)
+the Chebyshev polynomial of the first kind. Its exceptional value
+is \(Y=T_t(X)\), where \(X=2I/W-1>1\). Each ordinary value has
+modulus at most one. With at most \(r\) pairs the number of columns
+is bounded by
+\[
+ N=1+2r\quad(t=1),\qquad N=1+2r+2r^2\quad(t=2).
+\]
+Indeed the quadratic adds \(2r\) squares and four products per pair
+of distinct directions. We use the cubic only for one pair, when
+the exponents run from \(-3\) to \(3\) and \(N=7\).
+
+\paragraph{The discriminant bound.}
+We claim that
+\[
+ V\le 0.001+\frac{W^2}{8}
+           \left(1+\sqrt{\log(W/4)+0.001}\right).          \tag{4}
+\]
+Indeed write the \(m=E-1\) smaller conjugates as \(x_i=W(1+\cos\theta_i)/2\)
+and \(c_j=m^{-1}\sum_i\cos(j\theta_i)\). Their ordered off-diagonal sum of
+\(\log|x_i-x_k|\) is at least \(-2m\log I\) by the nonzero integral discriminant.
+For \(z=1-10^{-6}\) use the kernel
+\[
+ K_{ik}=\log(W/4)-2\sum_{j\ge1}z^j\cos(j\theta_i)\cos(j\theta_k)/j .
+\]
+The two logarithms added to \(\log(W/4)\) are
+\(\log|1-ze^{i(\theta_i\pm\theta_k)}|\).
+Since \(|1-ze^{it}|^2\ge z|1-e^{it}|^2\), off the diagonal
+\(K_{ik}\ge\log|x_i-x_k|+\log z\), and on it \(K_{ii}\ge2\log(1-z)\).
+Average and keep the second Fourier term. As \(m>10^6\),
+\[
+ z^2 c_2^2\le\log(W/4)+[2\log I-2\log(1-z)]/m-\log z .
+\]
+This gives \(c_2^2\le\log(W/4)+0.001\). Center at \(W/2\) and use
+\(\cos^2\theta=(1+\cos2\theta)/2\), allowing \(I^2/E\) for the exceptional point.
+
+The following table completes the proof. In each row use the upper endpoint for (4) and \(I-1\) in (1), and the lower endpoint for the increasing \(X\) and for \(e^{6I}\).
+The columns give the cutoff, maximum pair count from (3), polynomial degree, and upper bound on \(b\) from (2).
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Index interval & \(P\) & \(r\) & \(t\) & bound on \(b\)\\\midrule
+5.25–5.7 & 16 & 1 & 3 & 14\\
+5.7–5.85 & 18 & 1 & 2 & 11\\
+5.85–6.2 & 22 & 1 & 2 & 9\\
+6.2–6.4 & 28 & 1 & 2 & 8\\
+6.4–6.75 & 22 & 2 & 2 & 263\\
+6.75–8 & 18 & 2 & 2 & 517\\
+8–9.5 & 28 & 2 & 2 & 30\\
+9.5–12 & 28 & 3 & 2 & 1640\\
+12–16 & 40 & 4 & 1 & 506\\
+16–20 & 40 & 6 & 1 & 1716\\
+20–30 & 58 & 8 & 1 & 188\\
+30–40 & 66 & 13 & 1 & 460\\
+40–60 & 96 & 18 & 1 & 295\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each case (1) with \(E\le b\varphi(B)\) contradicts \(n\ge e^{6I}\).
+
+For example, in the first row (3) excludes \(l\ge4\), leaving
+at most one pair. The cubic test uses seven columns. With \(P=16\)
+and \(X\) evaluated at \(I=5.25\), (2) gives \(1/b\ge1/14\).
+Hence \(E\le14\varphi(B)=14\cdot5760\), which is already below
+\(40000(5.25)^2\).
+
+In Lean it suffices to test the first forbidden value \(l=2r+2\). Indeed the left side of (3) increases for \(2l\le P\),
+and \(l\le2D-1<P/2\). The accompanying \texttt{check\_bounds.py} verifies
+the table using rational arithmetic. It excludes each integer
+\(2r+2\le l\le2D-1\) by (3), substitutes in (2), then uses the exact
+product \(\varphi(B)=\prod_{p\le P}(p-1)\) in (1).
+\end{proof}
+
+\appendix
+\section{The Lean formalization}\label{lean}
+
+\subsection{What the proofs establish}
+The Lean proofs are implications. Write \(C\) for the construction of
+the standard invariant and \(S\) for the consequence of the small-index
+classification stated below. Neither result has yet been formalized.
+The two declarations in \texttt{Solution.lean} prove
+\[
+ \begin{aligned}
+ C &\Longrightarrow \bigl(S\Longrightarrow\text{Theorem~\ref{index}(i)}\bigr),\\
+ C &\Longrightarrow \text{Theorem~\ref{index}(ii)}.
+ \end{aligned}
+\]
+Part~(i) uses the classification to treat \(4<I\le21/4\).
+In part~(ii) we may choose the threshold above \(21/4\).
+It depends only on \(\varepsilon\), since Lean chooses it before
+the inclusion, the tower and \(s\).
+
+Both \(C\) and \(S\) are propositions about all finite-index
+inclusions of \(\mathrm{II}_1\) factors. They are explicit arguments
+to the proofs that use them. The two placeholders in
+\texttt{Challenge.lean} mark the statements to be checked.
+The comparator checks that the independently compiled proofs in
+\texttt{Solution.lean} have these statements, including their
+hypotheses, and checks their axiom dependencies.
+The library audit \texttt{AuditAll.lean} allows only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+We omit the common namespace \texttt{SpectralBounds} below.
+
+\subsection{From an inclusion to the two hypotheses}
+A factor is represented as an infinite-dimensional von Neumann
+factor with a faithful normal tracial state. The inclusion comes with
+its trace-preserving expectation and a finite right Pimsner--Popa
+frame \((u_i)\). The index is \(\sum_i\tau(u_i^*u_i)\).
+Lean checks independence of the frame.
+
+We number the levels of a Jones tower by \(M_0=N\), \(M_1=M\).
+Each step is a basic construction, and a trace-preserving
+isomorphism identifies the first two levels with the given inclusion.
+In \texttt{JonesTower.First}, \(s+1\) is the first level at which
+the positive box dimension \(\dim(N'\cap M_j)\) differs from the
+\(j\)th Catalan number. This numerical convention agrees with the
+definition in the introduction for \(I>4\). Temperley--Lieb embeds
+faithfully in each shading, and one-click rotation identifies the
+two box spaces. Lean proves equality of the two categorical word
+dimensions. The identification of both concrete shadings with the
+planar algebra is part of the usual interpretation of the standard
+invariant and is not proved separately here.
+The two principal graphs come from the towers of relative commutants
+\(M_i'\cap M_{i+j}\) for \(i=0,1\). Vertices are new simple blocks,
+identified at levels \(j\ge2\) by the vanishing of the last Jones
+projection. Edge multiplicities are dimensions of corners cut out
+by minimal projections at successive levels. Finite depth means
+that both graphs are finite.
+
+The two hypotheses have the following content in
+\texttt{SubfactorTheorems.lean}.
+\begin{enumerate}
+\item \(S\) is \texttt{SmallIndexClassification}
+\cite[Theorem~A and \S3.1, after Question~2]{AMP}. If \(4<I\le21/4\) and the first discrepancy
+occurs at \(s+1\), then \(s\le7\). Thus \(s\ge8\) implies
+\(I>21/4\) in our range. This makes no assertion when there is
+no discrepancy.
+\item \(C\) is \texttt{StandardInvariantConstruction}. It gives existence of a
+Jones tower and identifies the standard invariant in each such tower.
+See Jones \cite{Jones} and Pimsner--Popa \cite{PP} for the basic
+construction and its iteration, and \cite{MS} for the bimodule
+description.
+The reciprocal trace of the first Jones projection is the frame
+index, and all the relative commutants are finite-dimensional.
+In either graph the first box dimension counts two-step returns to
+the root, the sum of the squares of the incident multiplicities.
+For \(I>4\) and first box dimension one, the basic bimodule and
+its conjugate generate a shaded category as described below.
+Its strand dimension is \(\sqrt I\), its word endomorphism dimensions
+are the given box dimensions, and its two rooted graphs agree
+with the given graphs, including multiplicities.
+\end{enumerate}
+Lean handles a first box of dimension greater than one directly,
+with \(s=0\). In the irreducible case the same shaded category
+gives both the spectral model and the even part used for indicators.
+
+\subsection{Where to find each result}
+The comparator targets exactly the first two rows of the table.
+The other results are proved in the accompanying library.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper & Lean declaration \\
+\midrule
+Theorem~\ref{index}(i) & \texttt{Palomar.index\_bound}\\
+Theorem~\ref{index}(ii) & \texttt{Palomar.asymptotic\_index\_bound}\\
+Existence and uniqueness of \(s\) & \texttt{TowerOf.exists\_first}\\
+Path attachment example & \texttt{TowerOf.attached\_path\_bound}\\
+Theorem~\ref{spectral}, spectral comparison & \texttt{TowerOf.spectral\_comparison}\\
+Theorem~\ref{spectral}, infinite-depth norm & \texttt{TowerOf.spectral\_norm}\\
+Lemma~\ref{positive} & \texttt{Spectral.Model.class\_state}\\
+Proposition~\ref{degree} & \texttt{TowerOf.degree}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both comparator statements take as input a tower and a natural
+number \(s\) satisfying \texttt{JonesTower.First}. The separate
+existence and uniqueness proof in \texttt{InclusionBounds.lean}
+shows, using \(C\), that every finite-depth tower of index greater
+than four has exactly one such \(s\). Indeed, if \(A\) is adjacency,
+\(e\) the root vector and \(d\) the dimension vector normalized at
+the root, then
+\[
+ I^j=\langle A^j e,d\rangle^2
+ \le \|A^je\|^2\|d\|^2=b_j\|d\|^2.
+\]
+Here \(b_j\) counts closed walks of length \(2j\) from the root.
+At finite depth \(\|d\|^2\) is finite, so eventually \(b_j>4^j\),
+whereas the \(j\)th Catalan number is at most \(4^j\).
+
+The same file proves
+Proposition~\ref{degree} using \(C\) alone.
+The path bound and both conclusions of Theorem~\ref{spectral}
+in \texttt{InclusionSpectrum.lean} use \(C\) and \(S\).
+Lemma~\ref{positive} is proved directly for the spectral model in
+\texttt{ClassState.lean}. Lean proves positivity on complex
+linear combinations of simple classes, unit mass and the existence
+of one probability measure representing all the moments.
+
+\subsection{From the standard invariant to the spectrum}
+For \(I>4\) and \(s\ge1\), hypothesis \(C\) supplies a generated shaded category. We describe
+what this includes and how Lean obtains the inputs to
+\texttt{Spectral.Model.comparison}.
+
+\paragraph{Shading and dimensions.}
+In \texttt{Triangle.Cups} the category is complex linear, rigid,
+pivotal and semisimple, with finite-dimensional morphism spaces.
+Each object has a finite decomposition, even when there are
+infinitely many simple classes. The strand \(T\) is self-dual.
+In \texttt{ShadedTower} the unit splits into two simple roots
+\(e,e'\) of dimension one. The strand changes sides, and
+\(\dim(eT)=\delta\).
+To see why one scalar suffices, let \(p,p'\) project onto the
+two simple units \(e,e'\). Closing \(eT\) on the right gives
+\(p\dim_R T\), while closing \(Te'\) on the left gives
+\((\dim_L T)p'\). These closures have the same scalar trace since
+\(eT=Te'\). Self-duality gives \(\dim_R T=\dim_L T\), and each
+projection has scalar trace one. Thus both coefficients of
+\(\dim_R T\) are \(\delta\). The two projections determine the source and target of
+each simple. Tensoring by \(T\) gives the graph and self-duality
+gives edge reversal. Closing the strand gives the dimension
+equation \(\sum_{e:x\to y}d_y=\delta d_x\). The cup exhibits
+a simple unit in \(x\bar x\), giving \(d_x^2\ge1\).
+The kernel construction, the ballot recurrence and the return
+at \(s+2\) are proved in Lean from these data and the first
+discrepancy of the positive box dimensions.
+
+\paragraph{Positivity.}
+The category has a monoidal dagger compatible with its linear
+structure. The adjoint of evaluation is the opposite pivotal cup.
+The scalar trace agrees on left and right closures and takes the
+identity on each simple to its positive dimension. For nonzero
+\(f\) out of a simple, the scalar of \(f^*f\) has positive real
+part. From these properties Lean constructs orthonormal bases
+and proves the weighted trace formula. In the proof of (P), it
+realizes the trace inner product by multiplying the matrix entries
+in each simple block \(z\) by \(\sqrt{d_z}\). It proves that
+bending preserves this inner product and that closing the three
+comparison maps gives the required pairing. Generation ensures
+that these calculations on word summands apply to all simples.
+
+\paragraph{The measure in Lemma~\ref{positive}.}
+Lean compresses multiplication by \(T\) to the span of the first
+\(N+1\) powers, starting with the unit. Its first \(N\) iterates on
+the unit are unchanged. Diagonalizing the compression gives a
+probability measure on \([-\delta,\delta]\) with the correct moments
+through degree \(N\). This suffices for the polynomial argument at
+\(N=n+1\). To represent all moments simultaneously, take a limit
+of the integrals along a nonprincipal ultrafilter in \(N\). This
+gives a positive functional of mass one on continuous functions.
+Its Riesz representing measure has all the required moments.
+
+\paragraph{Transport to the principal graphs.}
+The regular representation contains both rooted graphs.
+The rooted graph identifications in \(C\) induce unitaries on
+\(\ell^2\). In \texttt{SubfactorSpectrum.lean} Lean transports
+the adjacency operators and their spectral bounds along these
+unitaries. The estimate before using the classification is
+\texttt{Spectral.Model.free}. Hypothesis \(S\) supplies the
+index bound that gives \(q\ge1.7\) for the final estimate.
+
+The endpoint argument also works in the regular representation,
+where one must rule out finite components. Indeed, suppose
+a finite nonempty set \(S\) is closed under taking neighbors. Let \(D\)
+consist of all simple summands of \(\bar x y\) for \(x,y\in S\).
+Associativity shows that \(D\) is also closed under taking neighbors.
+Since \(S\) contains an edge, it contains vertices ending on both
+sides. Each \(\bar x x\) contains the unit on the side where \(x\)
+ends, so \(D\) contains both units. It would therefore contain every
+simple summand of every power of \(T\). More generally, for any simple
+\(v\), the summands of \(v z\) for \(z\in D\) form a finite set closed
+under neighbors and containing \(v\). Thus even one infinite component
+precludes such an \(S\).
+
+\subsection{From the standard invariant to the indicators}
+At finite depth the category generated by \(T\) has finitely many
+simple classes. The following steps give the categorical input to
+Proposition~\ref{degree}.
+\begin{enumerate}
+\item Lean constructs the positive even part as the full subcategory
+on objects supported by the positive root projection on both sides.
+This condition passes to subobjects and quotients by naturality.
+The tensor product is inherited, with the positive root as unit.
+The ambient coevaluation is restricted to this summand and the
+evaluation is projected onto it. Lean checks the zigzags, the
+pivotal structure and the trace comparison. The dimensions of
+simples in the corner are positive, so the dimension character
+agrees with Frobenius--Perron dimension.
+
+The two-strand splitting gives a simple \(X\) of dimension \(I-1\).
+Every ambient strand power splits into the two rooted words.
+A simple in the positive corner can occur only in the positive
+word and only at even length. Hence it occurs in some power
+of \(1\oplus X\), and therefore in some power of \(X\).
+This gives the generator and its normalization in
+\texttt{EvenGenerator.lean}. The number of paths of length \(j\)
+from \(y\) to the unit is the multiplicity of \(y^\vee\) in \(X^j\)
+by tensor adjunction. This gives the connectivity needed for
+the maximum principle in the field argument.
+\item In \texttt{IndicatorIdentityFormula.lean} Lean proves the categorical
+trace identity of \cite{NS} for every \(j\ge1\),
+\[
+ \operatorname{Tr}(\theta_{\mathcal I X}^j)
+   = \operatorname{FPdim}(\mathcal C)\,\nu_j(X)\,1_{\mathbf1}.
+\]
+Here \(\mathcal I X\), the central twist, the trace and the indicator are
+Tau Ceti constructions. The two induction adjunctions reduce
+the trace calculation to the unit summand. Sliding a cap and cup
+past the inverse twist and iterating gives the trace of inverse
+pivotal rotation. Both operators have finite order, so complex
+conjugation gives the formula with positive powers. Lean obtains the finite semisimple center
+and proves that taking the trace of a natural endomorphism gives an
+additive invariant. Expanding this invariant on the simple classes
+of the center and applying adjunction gives the weighted moment
+formula. Lean proves the field assertion for the weights and
+computes their sum by induction.
+Lean also proves finite order of the twists, as explained below.
+At a common exponent \(m\) this sum is the trace of pivotal
+rotation. Lean uses the order of rotation to prove
+\(I\in\mathbb Q(\zeta_m)\) in \texttt{IndicatorField}.
+\item To construct a symmetric self-duality in
+\texttt{StrandSymmetry.lean}, start with any isomorphism
+\(f:T\to T^\vee\). If \(p\) projects onto the summand with positive
+source, use \(fp+(fp)^t\), where \(t\) denotes pivotal transpose.
+Transposition exchanges source and target, which have opposite
+shades. Thus the map restricts to \(f\) on one summand and \(f^t\)
+on the other, so it is invertible. Involutivity of transpose makes
+it symmetric. This pairing defines a monoidal interpretation of
+Temperley--Lieb diagrams.
+It respects pivotal rotation on the strand pair. Projecting to
+the positive summand of the tensor unit commutes with this
+rotation. If a linear combination of disk diagrams maps to zero,
+its closure against every disk diagram vanishes. Bending to a square
+box and using nondegeneracy of the Markov trace gives injectivity.
+The dimensions agree by the initial Catalan ranks. Thus the
+matchings form a basis and rotation advances the boundary points
+by two places. Lean counts the fixed matchings and proves additivity
+of indicators by sliding projections. Subtracting the contribution
+of the unit gives the indicators of \(X\), including the exceptional
+value at \(j=1\).
+\end{enumerate}
+
+Lean derives integrality, the spectral restriction on conjugates,
+the degree estimates and the numerical bounds, including all thirteen
+rows of the table. The Python checks are independent of the Lean proof.
+For \(s<29\), the weaker formulation \texttt{Arithmetic.FiniteDepth}
+requires no graph or center data. Its uniform and asymptotic theorems
+cover this range even when \(f_2\) need not be simple.
+
+\subsection{Finite order of the twists}
+We give the argument used in \texttt{TwistOrder}, following the
+determinant method of Etingof \cite{Etingof}. Work in any braided fusion category with a
+balanced structure. Write \(d_X=\operatorname{FPdim}X\) and
+\(D=\sum_i d_i^2\), with \(i\) ranging over simples.
+For any group homomorphism \(\ell:\mathbb C^\times\to(\mathbb R,+)\)
+and automorphism \(p\) of \(X\), put
+\[
+ L(p)=\sum_i d_i\,\ell\bigl(\det(p_*:\operatorname{Hom}(i,X)
+       \to\operatorname{Hom}(i,X))\bigr).
+\]
+This is additive under composition and invariant under conjugacy.
+For any additive invariant \(a\) of objects,
+\(\sum_i d_i a(iY)=d_Y\sum_i d_i a(i)\) by reciprocity.
+Apply this to the log determinant above as a function of its source.
+Moving a tensor factor across the Hom space gives
+\(L(p\otimes1_Y)=d_Y L(p)\), and braiding gives the other order.
+
+Write \(t(X)=L(\theta_X)\) and let \(b(X,Y)\) be \(L\) of the double
+braiding. Naturality makes the twist act by \(\theta_i\) on
+\(\operatorname{Hom}(i,X)\), so \(t\) is additive on direct sums.
+Balancing and the two hexagons respectively give
+\[
+ t(XY)=d_Yt(X)+d_Xt(Y)+b(X,Y),\qquad
+ b(X,YZ)=d_Y b(X,Z)+d_Z b(X,Y).
+\]
+Indeed the double braiding with \(YZ\) factors into conjugates of
+the two double braidings with the unused strand left straight.
+Weighting the first identity by \(d_X\) and summing over simple
+\(X\) gives \(\sum_i d_i b(i,Y)=-D t(Y)\).
+Doing the same to the second gives \(t(YZ)=d_Yt(Z)+d_Zt(Y)\).
+Thus \(b=0\), hence \(t=0\). In particular \(d_i\ell(\theta_i)=0\)
+for every simple \(i\). An element of infinite order admits a
+homomorphism taking it to one, by extending from its cyclic subgroup
+using divisibility of \(\mathbb R\). Thus every twist scalar has
+finite order.
+
+\begin{thebibliography}{HLPW}
+\bibitem{AMP} N. Afzaly, K. Morrison and D. Penneys.
+The classification of subfactors with index at most \(5\frac14\). \arx{1509.00038}.
+\bibitem{BG} T. Banica. \href{https://hexagonmath.org/pdf/2612.04288v1}{Exotic quantum permutations killed with bow and arrow}.
+\bibitem{Cassels} J. W. S. Cassels. On a conjecture of R. M. Robinson about sums of roots of unity. \emph{J. Reine Angew. Math.} 238 (1969), 112--131.
+\bibitem{CMS} F. Calegari, K. Morrison and N. Snyder. Cyclotomic integers, fusion categories, and subfactors. \arx{1004.0665}.
+\bibitem{Etingof} P. Etingof. On Vafa's theorem for tensor categories. \arx{math/0207007}.
+\bibitem{ENO} P. Etingof, D. Nikshych and V. Ostrik. On fusion categories. \arx{math/0203060}.
+\bibitem{HLPW} L. Huang, Z. Liu, S. Palcoux and J. Wu. Complete positivity of comultiplication and primary criteria for unitary categorification. \arx{2210.00792}.
+\bibitem{Jones} V. F. R. Jones. \href{https://doi.org/10.1007/BF01389127}{Index for subfactors}. \emph{Invent. Math.} 72 (1983), 1--25.
+\bibitem{McC} J. P. McCarthy. \href{https://hexagonmath.org/pdf/2612.01561v1}{On a virtual object that does not exist}.
+\bibitem{MS} K. Morrison and N. Snyder. Subfactors of index less than 5, part 1: the principal graph odometer. \arx{1007.1730}.
+\bibitem{NS} S.-H. Ng and P. Schauenburg. Frobenius--Schur indicators and exponents of spherical categories. \arx{math/0601012}.
+\bibitem{PP} M. Pimsner and S. Popa. Iterating the basic construction. \emph{Trans. Amer. Math. Soc.} 310 (1988), 127--133.
+\bibitem{Vafa} C. Vafa. Toward classification of conformal theories. \emph{Phys. Lett. B} 206 (1988), 421--426.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A highly supertransitive subfactor has large index"
+  description: >-
+    For a finite-depth inclusion of II₁ factors of Jones index I > 4, let s be
+    the last level of agreement with Temperley–Lieb. Then s + 1 < exp(6I).
+    For each ε > 0 there is a threshold I₀ > 4, independent of the inclusion,
+    such that log(s + 1) ≤ (1 + ε)I whenever I ≥ I₀. Both Lean statements
+    assume the construction and identification of the standard invariant.
+    The uniform bound also assumes the small-index classification through
+    index 21/4 in the form used by the paper. The proof combines a lower
+    bound on the degree of the index from Frobenius–Schur indicators with
+    an upper bound from spectral comparison and cyclotomic arithmetic.
+  authors: [Kim Morrison]
+  license: Apache-2.0
+  responsible_maintainers: [Kim Morrison]
+
+classification:
+  arxiv: [math.OA, math.QA]
+  msc2020: ["46L37", "18M20", "05C50", "11R18"]
+
+sources:
+  - title: "A highly supertransitive subfactor has large index"
+    authors: [Kim Morrison]
+    type: paper
+    location: "article/main.tex in the submitted repository, Theorem 1 and its appendix"
+    relationship: formalizes
+    note: >-
+      The two selected declarations give the uniform and asymptotic parts of
+      Theorem 1. The appendix identifies the subfactor results assumed by the
+      Lean proofs.
+  - title: "The classification of subfactors with index at most 5¼"
+    authors: [Narjess Afzaly, Kim Morrison, David Penneys]
+    id: "arXiv:1509.00038v2"
+    type: paper
+    license: CC-BY-SA-4.0
+    relationship: other
+    note: >-
+      Supplies the classification used as an explicit hypothesis for the
+      uniform bound. When a first discrepancy exists at index 4 < I ≤ 21/4,
+      it occurs by level 8, giving s ≤ 7.
+  - title: "Index for subfactors"
+    authors: [Vaughan F. R. Jones]
+    id: "https://doi.org/10.1007/BF01389127"
+    type: paper
+    relationship: other
+    note: >-
+      Source for the Jones basic construction used in the standard-invariant
+      hypothesis.
+  - title: "Subfactors of index less than 5, part 1: the principal graph odometer"
+    authors: [Kim Morrison, Noah Snyder]
+    id: "arXiv:1007.1730"
+    type: paper
+    relationship: other
+    note: >-
+      Reference for the bimodule description of the standard invariant.
+      The corresponding Lean hypothesis includes existence of the tower and
+      identifies its index, box dimensions and rooted principal graphs with
+      the categorical model and its edge multiplicities.
+  - title: "Frobenius–Schur indicators and exponents of spherical categories"
+    authors: [Siu-Hung Ng, Peter Schauenburg]
+    id: "arXiv:math/0601012"
+    type: paper
+    relationship: formalizes
+    note: >-
+      Lean proves the twist trace formula of Theorem 4.1 in the setting
+      needed for the even-part generator.
+  - title: "Cyclotomic integers, fusion categories, and subfactors"
+    authors: [Frank Calegari, Kim Morrison, Noah Snyder]
+    id: "arXiv:1004.0665"
+    type: paper
+    relationship: adapts
+    note: >-
+      The sparse cyclotomic expansion develops the prime splitting and
+      mean-square approach of this work for the exceptional-conjugate bound.
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti/pull/66279"
+    relationship: adapts
+    note: >-
+      The local Temperley–Lieb universal property in SpectralBounds/TL
+      ports code from Rudy Alvarez (rudygt) and the Tau Ceti contributors
+      at revision 065a53d500bf6df72364182d4464c03ce20666d9, distributed under
+      Apache-2.0. The upstream pull request credits assistance from Claude
+      Code.
+
+status:
+  scope: >-
+    Comparator checks the two bounds for a concrete finite-index inclusion
+    and Jones tower, with s specified by the first discrepancy in the box
+    dimensions. Both proofs take StandardInvariantConstruction as an
+    explicit argument. The uniform proof also takes SmallIndexClassification.
+    Both assumptions are known results in the literature and are not yet
+    formalized. The first gives a Jones tower and identifies its index,
+    relative commutants, strand category and principal graphs. The second
+    gives s ≤ 7 when 4 < I ≤ 21/4 and the first discrepancy exists.
+    The library contains separate theorems on the spectral comparison,
+    degree bound and attached paths.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: SpectralBounds.Palomar.index_bound
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: SpectralBounds.Palomar.asymptotic_index_bound
+      file: Solution.lean
+      comparator_config: comparator.json
+
+automation:
+  methods:
+    - method: agent
+      models: [gpt-6.3-astra, gpt-6.2-sol]
+      framework: Codex
+      tool_setup: Lean 4, Lake, Mathlib and Tau Ceti
+      prompting_notes: >-
+        Kim Morrison directed the project. Astra contributed to the mathematical
+        arguments, manuscript and formalization. Sol agents contributed Lean
+        proofs and mathematical and formalization checks.
+    - method: agent
+      models: [claude-fable-5-2]
+      framework: Claude Code
+      prompting_notes: >-
+        Fable contributed to the manuscript and reviewed mathematical
+        arguments and exposition.
+  spend_usd: not tracked
+
+fidelity:
+  divergences: >-
+    The comparator represents the inclusion using a finite Pimsner–Popa frame
+    for the trace-preserving conditional expectation. It reads depth and box
+    dimensions from a Jones tower and the bound applies at its first
+    discrepancy. The standard-invariant identification and, for the uniform
+    bound, the small-index classification are explicit hypotheses. The
+    comparator does not separately check existence or uniqueness of the first
+    discrepancy, Theorem 2 on the spectrum and norm, Lemma 3 on the state and
+    its measure, Proposition 4 on the degree, the auxiliary estimates or the
+    attached-path application. These have separate proofs in the library.
+    The first discrepancy uses positive box dimensions. The interpretation
+    via planar algebra rotation and the faithful Temperley–Lieb embedding
+    is not independently formalized.
+
+review:
+  status: self-assessed
+  notes: >-
+    The two theorem statements are isolated in Challenge.lean, and
+    Solution.lean supplies the corresponding proofs. The two deliberate
+    Challenge proof placeholders are excluded from the proof counts.
+    AuditAll.lean checks the library's axiom dependencies.
+
+alignment:
+  namespace: SpectralBounds.Palomar
+  statements:
+    - source: "Theorem 1(i), uniform bound"
+      lean: SpectralBounds.Palomar.index_bound
+      module: Solution
+      status: proved
+      note: "Uses the standard invariant construction and the small-index classification."
+    - source: "Theorem 1(ii), asymptotic bound"
+      lean: SpectralBounds.Palomar.asymptotic_index_bound
+      module: Solution
+      status: proved
+      note: "Uses the standard invariant construction. The threshold is uniform in the inclusion, tower and first discrepancy."
+
+acknowledgements: "Lean, Mathlib and the Tau Ceti project."
