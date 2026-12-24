@@ -4,7 +4,7 @@ Kim Morrison
 
 [Paper (PDF)](article/main.pdf) · [Source](article/main.tex) · [Formalization metadata](formalization.yaml)
 
-Palomar registration is pending. The identifier `PALOMAR-XYZ` in the draft is a placeholder.
+[PALOMAR-2026-12-24-000057 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000057&version=1)
 
 Let a finite-depth subfactor have index $I>4$ and supertransitivity $s$.
 
