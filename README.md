@@ -2,14 +2,14 @@
 
 Kim Morrison
 
-[Paper (PDF)](article/main.pdf) · [Source](article/main.tex) · [Formalization metadata](formalization.yaml)
-
-[PALOMAR-2026-12-24-000057 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000057&version=1)
-
 Let a finite-depth subfactor have index $I>4$ and supertransitivity $s$.
 
 1. For every such subfactor, $s+1<\exp(6I)$.
 2. For every $\varepsilon>0$ there is a threshold $I_0>4$ such that $\log(s+1)\le (1+\varepsilon)I$ whenever $I\ge I_0$.
+
+[Hexagon publication](https://hexagonmath.org/2612.06976v1) · [Read the paper](article/main.pdf) · [Palomar verification (v1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000057&version=1)
+
+[Read the Lean statement](Challenge.lean#L417) · [Follow the proof in Lean](Solution.lean) · [Article source](article/main.tex) · [Formalization metadata](formalization.yaml)
 
 ## What Lean proves
 
